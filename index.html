@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Movana Rider app</title>
-<meta name="claude:search" content="Landing page for Movana Rider, a delivery app for riders in Lagos. Visitors take a practice delivery on a phone beside a 3D lagoon city with a cable bridge, plan a riding week with a pay calculator, and see what they need to join. Bright blue and danfo yellow. Courier, dispatch rider, logistics app site.">
+<meta name="claude:search" content="Landing page for Movana Rider, a delivery app for riders in Lagos. Visitors take a practice delivery on a phone beside a 3D lagoon city with a cable bridge, plan a riding week with a pay calculator, and see what they need to join. Electric blue, violet and hot pink; the city turns to neon night, a bridge opens and the rider flips over it. Courier, dispatch rider, logistics app site.">
 <meta name="description" content="Movana Rider sends you nearby deliveries and shows what each one pays before you accept. Take a practice delivery in your browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1450E3">
@@ -11,6 +11,7 @@
 <meta property="og:description" content="Nearby deliveries, and the pay shown before you accept. Try one in your browser.">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="style.css">
+<script>{ let s = null; try { s = localStorage.getItem('movana-motion'); } catch (e) {} window.CALM = s ? s === 'less' : matchMedia('(prefers-reduced-motion:reduce)').matches; document.documentElement.classList.toggle('calm', window.CALM); }</script>
 </head>
 <body>
 <a class="skip" href="#days">Skip the practice delivery</a>
@@ -18,7 +19,7 @@
   <nav aria-label="Main"><a href="#top" class="logo"><img src="assets/logo-white.webp" alt="Movana" width="560" height="97"></a>
     <a href="#days">Earnings</a><a href="#app">The app</a><a href="#join">Join</a><a href="#faq">Questions</a><a class="pill" href="#get" data-get>Get the app</a></nav>
   <div class="say">
-    <h1>Start earning on your own schedule</h1>
+    <h1 id="title">Start earning on your own schedule</h1>
     <p>Movana Rider sends you nearby deliveries and shows what each one pays before you accept. Try a practice delivery on the phone.</p>
     <div class="stores"></div>
   </div>
@@ -30,31 +31,34 @@
 </header>
 
 <main>
+<div class="tape" id="tape" aria-hidden="true"><p>Go online / Accept / Pick up / Ride / Drop off / Get paid / Go online / Accept / Pick up / Ride / Drop off / Get paid /</p><p>Bicycle / Motorcycle / Car / Van / Bicycle / Motorcycle / Car / Van / Bicycle / Motorcycle / Car / Van / Bicycle / Motorcycle /</p></div>
 <section class="band days" id="days">
   <div class="wide">
     <div class="ask"><h2>Which days will you ride?</h2>
-      <p>Tap the days that suit you. Each block is one delivery.</p>
+      <p>Tap the days that suit you. Each box is one delivery, and you can throw them around.</p>
       <label for="per">Deliveries a day <output id="perOut" for="per"></output></label><input type="range" id="per" min="1" max="20" value="8">
       <label for="pay">Average pay per delivery <output id="payOut" for="pay"></output></label><input type="range" id="pay" min="500" max="3000" step="50" value="1200">
     </div>
-    <div class="plan"><div class="week" id="week" role="group" aria-label="Days you ride"></div>
+    <div class="plan"><div class="bins"><canvas id="heap" aria-hidden="true"></canvas></div><div class="week" id="week" role="group" aria-label="Days you ride"></div>
       <div class="sum"><p><b id="weekPay"></b><span id="weekNote"></span></p><p><b id="monthPay"></b><span>over four weeks</span></p></div>
       <small>These are your numbers, not a promise. Real pay depends on the deliveries you accept, and the app shows it on every offer. Fuel and other costs are not taken off.</small></div>
   </div>
 </section>
 
-<section class="band app" id="app">
-  <h2>What riders see every day</h2>
-  <div class="trio">
-    <article class="a"><div class="mini"><h4>Earnings</h4><div class="blue"><small>Today's earnings</small><b>₦8,500</b></div><dl><div><dt>This week</dt><dd>₦42,300</dd></div><div><dt>This month</dt><dd>₦168,400</dd></div><div><dt>Lifetime earnings</dt><dd>₦1,284,600</dd></div></dl></div>
-      <h3>Every delivery adds up in one place</h3><p>Pay is added when a delivery is completed, with totals for today, the week, the month and all time.</p></article>
-    <article class="b"><div class="mini"><h4>LD-2026-000128 <i>Out for Delivery</i></h4><div class="card"><small>Drop-off</small><b>Chidi Okeke</b><span>5 Freedom Way, Lekki Phase 1</span><u>Call customer</u></div><div class="btn line">Navigate</div><div class="btn">Confirm Delivery</div></div>
-      <h3>Call or navigate in one tap</h3><p>The pickup, the drop-off and the package are on one screen. Directions open in the maps app you already use.</p></article>
-    <article class="c"><div class="mini"><h4>This week</h4><div class="bars" id="bars"></div><div class="two"><span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="96 100"/></svg><b>96%</b>Success rate</span><span><b class="big">214</b>Completed</span></div></div>
-      <h3>Build a record you can show</h3><p>Weekly deliveries, average time and your success rate update as you finish each job.</p></article>
+<section class="tour" id="app" aria-label="What riders see every day"><div class="pin" id="pin">
+  <p class="huge" id="huge" aria-hidden="true">Earn Ride Grow</p>
+  <div class="lines">
+    <article><h2>Every delivery adds up in one place</h2><p>Pay is added when a delivery is completed, with totals for today, the week, the month and all time.</p></article>
+    <article><h2>Call or navigate in one tap</h2><p>The pickup, the drop-off and the package are on one screen. Directions open in the maps app you already use.</p></article>
+    <article><h2>Build a record you can show</h2><p>Weekly deliveries, average time and your success rate update as you finish each job.</p></article>
   </div>
+  <div class="solid" id="solid"><div class="face">
+    <div class="mini"><h4>Earnings</h4><div class="blue"><small>Today's earnings</small><b>₦8,500</b></div><dl><div><dt>This week</dt><dd>₦42,300</dd></div><div><dt>This month</dt><dd>₦168,400</dd></div><div><dt>Lifetime earnings</dt><dd>₦1,284,600</dd></div></dl><div class="list"><small>Latest deliveries</small><span>LD-2026-000101 <b>₦1,100</b></span><span>LD-2026-000098 <b>₦1,400</b></span><span>LD-2026-000085 <b>₦950</b></span></div></div>
+    <div class="mini"><h4>LD-2026-000128 <i>Out for Delivery</i></h4><div class="card"><small>Pickup</small><b>Zainab's Kitchen</b><span>22 Admiralty Way, Lekki</span><u>Call pickup</u></div><div class="card"><small>Drop-off</small><b>Chidi Okeke</b><span>5 Freedom Way, Lekki</span><u>Call customer</u></div><div class="btn line">Navigate</div><div class="btn">Confirm Delivery</div></div>
+    <div class="mini"><h4>This week</h4><div class="bars" id="bars"></div><div class="two"><span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="96 100"/></svg><b>96%</b>Success rate</span><span><b class="big">214</b>Completed</span></div><div class="list"><small>Activity breakdown</small><span>On-time <b>92%</b></span><span>Late <b>4%</b></span><span>Cancelled or rejected <b>4%</b></span></div></div>
+  </div><div class="rear"><img src="assets/mark-white.webp" alt="" width="400" height="182"></div></div>
   <p class="note">Screens show sample data.</p>
-</section>
+</div></section>
 
 <section class="band join" id="join">
   <div class="wide">
@@ -79,14 +83,16 @@
 </div></div></section>
 
 <section class="band get" id="get"><div class="wide"><div><h2>Get Movana Rider</h2><p id="dlnote">Scan the code with your phone, or pick your store.</p><div class="stores"></div></div>
-  <figure id="qr" hidden><div></div><figcaption>Opens the right store for your phone</figcaption></figure><img class="mark" src="assets/mark-white.webp" alt="" width="400" height="182"></div></section>
+  <figure id="qr" hidden><div></div><figcaption>Opens the right store for your phone</figcaption></figure></div><canvas id="swarm" aria-hidden="true"></canvas><img class="mark" src="assets/mark-white.webp" alt="" width="400" height="182"></section>
 </main>
-<footer><img src="assets/logo-white.webp" alt="Movana" width="560" height="97"><p id="mail" hidden></p><p>© 2026 Movana</p></footer>
+<footer><img src="assets/logo-white.webp" alt="Movana" width="560" height="97"><p id="mail" hidden></p><button id="motion"></button><p>© 2026 Movana</p></footer>
 <div class="sticky"><a href="#get" data-get>Get the Movana Rider app</a></div>
 <script src="config.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="vendor/matter.min.js"></script>
 <script src="city.js"></script>
 <script src="main.js"></script>
+<script src="motion.js"></script>
 </body>
 </html>

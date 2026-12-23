@@ -16,3 +16,6 @@ A finished static site. There is nothing to build or install.
 | `style.css` | Colours and layout |
 | `city.js` | The 3D city, bridge, vehicles and rides |
 | `main.js` | The practice delivery, store buttons and weekly plan. Sample offers are in `OFFERS` |
+| `motion.js` | Page animations: headline, money, falling boxes, spinning phone, logo swarm |
+
+Visitors can switch animations off with the button in the footer. People whose device asks for less motion get the still version.
