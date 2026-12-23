@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Movana Rider app</title>
+<meta name="claude:search" content="Landing page for Movana Rider, a delivery app for riders in Lagos. Visitors take a practice delivery on a phone beside a 3D lagoon city with a cable bridge, plan a riding week with a pay calculator, and see what they need to join. Bright blue and danfo yellow. Courier, dispatch rider, logistics app site.">
+<meta name="description" content="Movana Rider sends you nearby deliveries and shows what each one pays before you accept. Take a practice delivery in your browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1450E3">
+<meta property="og:title" content="Movana Rider">
+<meta property="og:description" content="Nearby deliveries, and the pay shown before you accept. Try one in your browser.">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#days">Skip the practice delivery</a>
+<header class="hero" id="top">
+  <nav aria-label="Main"><a href="#top" class="logo"><img src="assets/logo-white.webp" alt="Movana" width="560" height="97"></a>
+    <a href="#days">Earnings</a><a href="#app">The app</a><a href="#join">Join</a><a href="#faq">Questions</a><a class="pill" href="#get" data-get>Get the app</a></nav>
+  <div class="say">
+    <h1>Start earning on your own schedule</h1>
+    <p>Movana Rider sends you nearby deliveries and shows what each one pays before you accept. Try a practice delivery on the phone.</p>
+    <div class="stores"></div>
+  </div>
+  <div class="stage" id="stage"><canvas id="city" aria-hidden="true"></canvas><div id="tags" aria-hidden="true"></div>
+    <fieldset class="rides"><legend>Ride with</legend>
+      <label><input type="radio" name="ride" value="bike">Bicycle</label><label><input type="radio" name="ride" value="motorcycle" checked>Motorcycle</label><label><input type="radio" name="ride" value="car">Car</label><label><input type="radio" name="ride" value="van">Van</label></fieldset>
+  </div>
+  <section class="phone" aria-label="Practice delivery"><div class="screen" id="screen"></div><p class="sr" role="status" id="live"></p></section>
+</header>
+
+<main>
+<section class="band days" id="days">
+  <div class="wide">
+    <div class="ask"><h2>Which days will you ride?</h2>
+      <p>Tap the days that suit you. Each block is one delivery.</p>
+      <label for="per">Deliveries a day <output id="perOut" for="per"></output></label><input type="range" id="per" min="1" max="20" value="8">
+      <label for="pay">Average pay per delivery <output id="payOut" for="pay"></output></label><input type="range" id="pay" min="500" max="3000" step="50" value="1200">
+    </div>
+    <div class="plan"><div class="week" id="week" role="group" aria-label="Days you ride"></div>
+      <div class="sum"><p><b id="weekPay"></b><span id="weekNote"></span></p><p><b id="monthPay"></b><span>over four weeks</span></p></div>
+      <small>These are your numbers, not a promise. Real pay depends on the deliveries you accept, and the app shows it on every offer. Fuel and other costs are not taken off.</small></div>
+  </div>
+</section>
+
+<section class="band app" id="app">
+  <h2>What riders see every day</h2>
+  <div class="trio">
+    <article class="a"><div class="mini"><h4>Earnings</h4><div class="blue"><small>Today's earnings</small><b>₦8,500</b></div><dl><div><dt>This week</dt><dd>₦42,300</dd></div><div><dt>This month</dt><dd>₦168,400</dd></div><div><dt>Lifetime earnings</dt><dd>₦1,284,600</dd></div></dl></div>
+      <h3>Every delivery adds up in one place</h3><p>Pay is added when a delivery is completed, with totals for today, the week, the month and all time.</p></article>
+    <article class="b"><div class="mini"><h4>LD-2026-000128 <i>Out for Delivery</i></h4><div class="card"><small>Drop-off</small><b>Chidi Okeke</b><span>5 Freedom Way, Lekki Phase 1</span><u>Call customer</u></div><div class="btn line">Navigate</div><div class="btn">Confirm Delivery</div></div>
+      <h3>Call or navigate in one tap</h3><p>The pickup, the drop-off and the package are on one screen. Directions open in the maps app you already use.</p></article>
+    <article class="c"><div class="mini"><h4>This week</h4><div class="bars" id="bars"></div><div class="two"><span><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="96 100"/></svg><b>96%</b>Success rate</span><span><b class="big">214</b>Completed</span></div></div>
+      <h3>Build a record you can show</h3><p>Weekly deliveries, average time and your success rate update as you finish each job.</p></article>
+  </div>
+  <p class="note">Screens show sample data.</p>
+</section>
+
+<section class="band join" id="join">
+  <div class="wide">
+    <div><h2>What you need to join</h2>
+      <ul><li><b>A way to ride</b>Bicycle, motorcycle, car or van, with its plate number and how much it can carry.</li>
+        <li><b>Three documents</b>Upload a photo of each. You are notified once they have been checked.</li>
+        <li><b>A Nigerian bank account</b>Add it in your profile so your earnings have somewhere to go.</li>
+        <li><b>Location switched on</b>Movana uses it to find deliveries near you while you are online.</li></ul></div>
+    <div class="docs" id="docs" role="img" aria-label="Driver's licence, vehicle registration and national ID, each marked approved">
+      <div class="doc"><i></i><p>Driver's licence<span></span><span></span></p><em>Approved</em></div>
+      <div class="doc"><i class="v"></i><p>Vehicle registration<span></span><span></span></p><em>Approved</em></div>
+      <div class="doc"><i></i><p>National ID<span></span><span></span></p><em>Approved</em></div></div>
+  </div>
+</section>
+
+<section class="band faq" id="faq"><div class="wide"><h2>Questions riders ask</h2><div>
+  <details open><summary>How do I start getting deliveries?</summary><p>Turn on the Online switch on your dashboard. Requests near you then appear with the route, the distance and the pay.</p></details>
+  <details><summary>Can I turn a delivery down?</summary><p>Yes. Tap Reject on the offer and it will not come back to you. Cancelling after you accept can lower your success rate.</p></details>
+  <details><summary>How is a delivery confirmed?</summary><p>The customer gives you a code, and you take a photo of the package. The app needs both before it marks the job as delivered.</p></details>
+  <details><summary>How is my success rate worked out?</summary><p>It is the share of your finished jobs that were delivered, compared with those cancelled or failed.</p></details>
+  <details><summary>Do I have to ride every day?</summary><p>No. You go online when you want work and offline when you are done.</p></details>
+</div></div></section>
+
+<section class="band get" id="get"><div class="wide"><div><h2>Get Movana Rider</h2><p id="dlnote">Scan the code with your phone, or pick your store.</p><div class="stores"></div></div>
+  <figure id="qr" hidden><div></div><figcaption>Opens the right store for your phone</figcaption></figure><img class="mark" src="assets/mark-white.webp" alt="" width="400" height="182"></div></section>
+</main>
+<footer><img src="assets/logo-white.webp" alt="Movana" width="560" height="97"><p id="mail" hidden></p><p>© 2026 Movana</p></footer>
+<div class="sticky"><a href="#get" data-get>Get the Movana Rider app</a></div>
+<script src="config.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="city.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
