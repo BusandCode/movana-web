@@ -22,7 +22,21 @@ if (/^\S+@\S+$/.test(M.supportEmail || '')) { const a = document.createElement('
 
 // ---------- the practice delivery: the phone drives the 3D scene
 const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms)), none = () => {}, still = () => Promise.resolve();
-const city = window.City || { label: none, shop: none, pin: none, near: none, lay: none, dusk: still, reset: still, load: still, give: still, vehicle: still, photo: () => 'assets/icon.png', points: {}, ride: async (l, tell) => { for (let i = 1; i <= 20; i++) { await wait(l ? 200 : 100); tell(i / 20); } } };
+const plain = { label: none, shop: none, pin: none, near: none, lay: none, dusk: still, reset: still, load: still, give: still, vehicle: still, photo: () => 'assets/icon.png', points: {}, ride: async (l, tell) => { for (let i = 1; i <= 20; i++) { await wait(l ? 200 : 100); tell(i / 20); } } };
+// The page works without the 3D city. It loads once the page is up, and takes over between deliveries.
+let scene = plain, idle = true, corner = null; const vehicle = () => { const r = document.querySelector('[name=ride]:checked'); return r ? r.value : 'motorcycle'; };
+const city = { get points() { return scene.points; } };
+Object.keys(plain).forEach(k => { if (k !== 'points') city[k] = (...a) => { if (k === 'shop') corner = a[0]; return scene[k](...a); }; });
+const adopt = () => { if (!window.City || scene === window.City || !idle) return; scene = window.City; if (corner) scene.shop(corner); if (vehicle() !== 'motorcycle') scene.vehicle(vehicle()); $('stage').classList.add('live'); };
+const small = innerWidth <= 860, KEY = 'movana-3d', WEEK = 6048e5, memo = v => { try { if (v === undefined) return +localStorage.getItem(KEY) || 0; if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) {} return 0; };
+const able = () => { const net = navigator.connection || {}; return !small || !(navigator.deviceMemory < 3 || net.saveData || /2g/.test(net.effectiveType || '') || Date.now() - memo() < WEEK); };
+const script = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = no; document.head.append(e); });
+// The mark is set before the 3D starts and cleared once it has run well. If the phone closes the page in between, the next visit gets the picture.
+window.City3D = { failed: () => { if (small) memo(Date.now()); } };
+const wake = async () => { if (!able()) return; try { await script('vendor/three.min.js'); let broke = false; const fail = window.City3D.failed; window.City3D.failed = () => { broke = true; fail(); };
+  if (small) memo(Date.now()); await script('city.js'); if (!window.City) return; adopt();
+  const clear = () => { if (small && !broke) memo(0); }; setTimeout(clear, 7000); addEventListener('pagehide', clear); } catch (e) {} };
+const later = () => setTimeout(wake, small ? 400 : 0); if (document.readyState === 'complete') later(); else addEventListener('load', later);
 const OFFERS = [
   { id: 'LD-2026-000129', shop: 'Green Bowl Salads', from: '3 Ozumba Mbadiwe Ave, VI', to: '5 Freedom Way, Lekki', name: 'Chidi Okeke', what: 'Salad bowls and fresh juice, 2 packs', km: 5.1, pay: 1450 },
   { id: 'LD-2026-000132', shop: 'TechHub Electronics', from: '10 Adeola Odeku St, VI', to: '5 Freedom Way, Lekki', name: 'Chidi Okeke', what: 'Phone accessories, 1 pack', km: 4.2, pay: 1500 },
@@ -31,22 +45,22 @@ const OFFERS = [
 const STEPS = ['Accepted', 'Picked Up', 'In Transit', 'Out for Delivery', 'Delivered'];
 const parcel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3.5 3 8l9 4.5L21 8ZM3 8v8.5l9 4.5 9-4.5V8M12 12.5V21M7.5 5.8l9 4.4"/></svg>';
 const screen = $('screen'), live = $('live'); let n = 0, earned = 0, done = 0, code = '', o = OFFERS[0], turn = 0;
-const show = (html, say) => { const had = screen.contains(document.activeElement); screen.innerHTML = html; if (say) live.textContent = say; if (had) screen.querySelector('[data-first]')?.focus({ preventScroll: true }); };
+const show = (html, say) => { const had = screen.contains(document.activeElement); screen.innerHTML = html; if (say) live.textContent = say; const first = had && screen.querySelector('[data-first]'); if (first) first.focus({ preventScroll: true }); };
 // the guide beside the phone: which button is next, and what it will set off
 const coach = $('coach'), GUIDE = 5; let tip = null, aimed = null;
-const ride = () => (document.querySelector('[name=ride]:checked')?.value || 'motorcycle').replace('bike', 'bicycle');
+const ride = () => vehicle().replace('bike', 'bicycle');
 const point = () => { if (!tip || innerWidth <= 860) { coach.style.cssText = ''; return; } const h = coach.parentElement.getBoundingClientRect(), p = document.querySelector('.phone'), t = (aimed || p).getBoundingClientRect(), m = coach.offsetHeight / 2, left = h.left + p.offsetLeft - 20 - coach.offsetWidth; let y = aimed ? t.top + t.height / 2 - h.top : p.offsetTop + p.offsetHeight * .4; if (!coach.parentElement.classList.contains('riding')) all('.say>*').forEach(e => { const b = e.getBoundingClientRect(); if (e.id !== 'dlnote' && b.right > left - 10) y = Math.max(y, b.bottom - h.top + m + 14); }); coach.style.right = h.width - p.offsetLeft + 20 + 'px'; coach.style.top = Math.max(84 + m, Math.min(h.height - m - 16, y)) + 'px'; };
-const guide = (k, id, title, text) => { tip = [k, id, title, text]; aimed?.classList.remove('beat'); aimed = id ? $(id) : null; aimed?.classList.add('beat'); coach.className = 'coach on' + (id ? '' : ' watch'); coach.innerHTML = `<span class="dots" aria-hidden="true">${Array.from({ length: GUIDE }, (_, i) => `<i class="${i < k ? 'did' : i === k ? 'now' : ''}"></i>`).join('')}</span><b>${title}</b><span>${text()}</span>`; point(); };
-addEventListener('resize', point); document.fonts?.ready.then(point);
+const guide = (k, id, title, text) => { tip = [k, id, title, text]; if (aimed) aimed.classList.remove('beat'); aimed = id ? $(id) : null; if (aimed) aimed.classList.add('beat'); coach.className = 'coach on' + (id ? '' : ' watch'); coach.innerHTML = `<span class="dots" aria-hidden="true">${Array.from({ length: GUIDE }, (_, i) => `<i class="${i < k ? 'did' : i === k ? 'now' : ''}"></i>`).join('')}</span><b>${title}</b><span>${text()}</span>`; point(); };
+addEventListener('resize', point); if (document.fonts) document.fonts.ready.then(point);
 const on = (id, f) => $(id).addEventListener('click', f);
 const hello = online => `<div class="hi"><div class="who"><i>TB</i><div>Hi, Tunde<span>${done ? `${N(earned)} earned today` : 'Practice rider'}</span></div></div><button class="switch" id="online" role="switch" aria-checked="${online}" data-first><span><b>${online ? 'Online' : 'Offline'}</b><span>${online ? 'Available for deliveries' : 'Go online to receive requests'}</span></span><i></i></button></div>`;
 const trip = step => `<div class="card trip"><div class="row"><b>${o.id}</b><span class="chip">${STEPS[step]}</span></div><div class="route"><i></i><div>${o.from}</div><i class="e"></i><div>${o.to}</div></div><div class="row"><span>${o.km} km</span><b>You earn ${N(o.pay)}</b></div></div>`;
 const steps = k => `<div class="card"><ol class="steps">${STEPS.map((s, i) => `<li class="${i <= k ? 'did' : ''}">${s}</li>`).join('')}</ol></div>`;
 
-const offline = () => { turn++; city.pin('pick', false); city.pin('drop', false); city.label('shop'); city.label('door'); show(hello(false) + `<div class="wait off"><div class="radar">${parcel}</div><b>Flip the switch</b>Go online and your first delivery request will come in.</div>`); on('online', search);
+const offline = () => { turn++; idle = true; adopt(); city.pin('pick', false); city.pin('drop', false); city.label('shop'); city.label('door'); show(hello(false) + `<div class="wait off"><div class="radar">${parcel}</div><b>Flip the switch</b>Go online and your first delivery request will come in.</div>`); on('online', search);
   guide(0, 'online', 'Tap the switch to go online', () => `A delivery comes in, and your ${ride()} gets ready to move.`); };
-const search = async () => { const t = ++turn; if (innerWidth <= 860) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); city.pin('pick', false); city.pin('drop', false); city.label('shop'); city.label('door'); show(hello(true) + `<div class="wait"><div class="radar">${parcel}</div><b>Looking nearby</b>Finding deliveries close to you.</div>`, 'You are online. Looking for deliveries nearby.'); on('online', offline); guide(1, null, 'Looking for a delivery', () => 'One is about to ring.'); await wait(1500); if (t === turn) offer(); };
-const offer = () => { o = OFFERS[n++ % 3]; city.shop(o.shop); city.pin('pick', true); city.pin('drop', true); city.label('shop', o.shop, city.points.shop); city.label('door', o.name, city.points.door);
+const search = async () => { const t = ++turn; idle = true; adopt(); if (innerWidth <= 860) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); city.pin('pick', false); city.pin('drop', false); city.label('shop'); city.label('door'); show(hello(true) + `<div class="wait"><div class="radar">${parcel}</div><b>Looking nearby</b>Finding deliveries close to you.</div>`, 'You are online. Looking for deliveries nearby.'); on('online', offline); guide(1, null, 'Looking for a delivery', () => 'One is about to ring.'); await wait(1500); if (t === turn) offer(); };
+const offer = () => { idle = false; o = OFFERS[n++ % 3]; city.shop(o.shop); city.pin('pick', true); city.pin('drop', true); city.label('shop', o.shop, city.points.shop); city.label('door', o.name, city.points.door);
   show(hello(true) + `<div class="card in"><small>New delivery request</small><b>${o.shop}</b><span>${o.what}</span><div class="route" style="margin:8px 0"><i style="color:var(--blue)"></i><div>${o.from}</div><i class="e"></i><div>${o.to}</div></div><div class="row"><span>${o.km} km<br>You earn</span><strong class="pays">${N(o.pay)}</strong></div></div><div class="foot duo"><button class="go alt" id="no">Reject</button><button class="go" id="yes" data-first>Accept</button></div>`, `New request: ${o.shop} to ${o.name}, ${o.km} kilometres, you earn ${N(o.pay)}.`);
   const ph = document.querySelector('.phone'); ph.classList.remove('ring'); void ph.offsetWidth; ph.classList.add('ring');
   on('online', offline); on('no', search); on('yes', accept);
@@ -69,7 +83,7 @@ const finish = async () => { $('fin').disabled = true; city.label('talk', 'Thank
   show(`<div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><div class="won"><h4>Delivered!</h4><b id="sum">${N(from)}</b><p>${done > 1 ? `earned from ${done} practice deliveries` : 'added to your earnings'}</p></div>${steps(4)}<div class="foot"><button class="go" id="again" data-first>Take another delivery</button><button class="go alt" id="get2">Get the app</button></div>`, `Delivered. ${N(o.pay)} added to your earnings.`);
   guide(5, 'again', 'You got paid!', () => 'Pick another vehicle and take a new delivery.');
   on('get2', () => mine ? location.href = mine : $('get').scrollIntoView()); on('again', async () => { $('again').disabled = true; city.label('talk'); city.near(false); await city.reset(); search(); });
-  const s = $('sum'), t0 = performance.now(), roll = now => { const f = calm ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)); s.textContent = N(from + o.pay * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(roll); }; roll(t0); city.give(); window.rain?.($('sum')); };
+  const s = $('sum'), t0 = performance.now(), roll = now => { const f = calm ? 1 : Math.max(0, Math.min(1, (now - t0) / 900)); s.textContent = N(from + o.pay * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(roll); }; roll(t0); city.give(); if (window.rain) window.rain($('sum')); };
 city.shop(OFFERS[0].shop); offline();
 all('[name=ride]').forEach(r => { if (r.checked && r.value !== 'motorcycle') city.vehicle(r.value); r.addEventListener('change', () => { city.vehicle(r.value); if (tip) guide(...tip); }); });
 

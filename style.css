@@ -16,7 +16,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 .band{padding:clamp(56px,7vw,104px) max(5vw,20px)}
 .wide,.trio,.app>h2,.app>.note{max-width:1240px;margin-inline:auto}
 
-.hero{position:relative;background:var(--blue);color:#fff;height:max(700px,min(100svh,900px));overflow:hidden;overflow:clip}
+.hero{position:relative;background:var(--blue);color:#fff;height:max(700px,min(100vh,900px));height:max(700px,min(100svh,900px));overflow:hidden;overflow:clip}
 nav{position:relative;z-index:3;display:flex;align-items:center;gap:30px;max-width:1240px;margin:auto;padding:22px 0;width:90vw;font-weight:700}
 nav a{text-decoration:none;padding:8px 0;white-space:nowrap}nav a:not(.logo,.pill):hover{text-decoration:underline;text-underline-offset:6px}
 .logo{margin-right:auto}.logo img{width:168px}
@@ -26,7 +26,8 @@ nav a{text-decoration:none;padding:8px 0;white-space:nowrap}nav a:not(.logo,.pil
 .stores{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;pointer-events:auto}
 .stores>*{display:flex;align-items:center;gap:11px;background:var(--ink);color:#fff;border-radius:14px;padding:9px 18px 9px 14px;text-decoration:none;min-height:54px}
 .stores svg{width:25px;fill:currentColor;flex:none}.stores span{font-size:13px;line-height:1.15}.stores b{display:block;font-size:18px;font-weight:800}
-.say{transition:opacity .4s}.stage{position:absolute;inset:0;z-index:1}.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.say{transition:opacity .4s}.stage{position:absolute;inset:0;z-index:1}.stage::before{content:'';position:absolute;inset:0}.stage canvas{opacity:0;transition:opacity .4s;position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage.live canvas{opacity:1}.stage.live::before{display:none}.stage:not(.live) #tags{visibility:hidden}
 #tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;background:var(--ink);color:#fff;font-weight:800;font-size:14px;line-height:1.2;padding:8px 13px;border-radius:12px;opacity:0;transition:opacity .25s;will-change:transform}
 .tag.on{opacity:1}.tag::after{content:'';position:absolute;left:50%;bottom:-5px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg);border-radius:2px}
@@ -153,7 +154,7 @@ html:not(.calm) h1 .l{animation:drop .9s calc(.35s + var(--i)*28ms) cubic-bezier
 @media(max-width:860px){
  nav{gap:12px;padding:16px 0}nav a:not(.logo,.pill,.biz),.biz span{display:none}.biz{text-transform:capitalize}.logo img{width:140px}.pill{padding:9px 16px!important}
  .hero{height:auto;padding-bottom:36px}.say>*{max-width:560px}.say{padding-top:6px}.say h1{font-size:clamp(35px,9.6vw,52px)}
- .stage{position:relative;inset:auto;height:min(82vw,430px);margin-top:4px}
+ .stage{position:relative;inset:auto;height:min(82vw,430px);margin-top:4px}.stage::before{top:0;left:0;right:0;bottom:0;background:url(assets/city.webp) center/contain no-repeat}
  .rides{left:50%;transform:translateX(-50%);bottom:0}.rides label{padding:8px 12px;font-size:14px}
  .phone{position:relative;right:auto;top:auto;width:min(92vw,440px);height:auto;margin:16px auto 0;background:none;box-shadow:none;padding:0}.screen{border-radius:28px;height:auto;min-height:404px}
  .days .wide,.join .wide,.faq .wide{grid-template-columns:minmax(0,1fr)}.lines{top:74px;width:auto;right:5vw}.lines article,.lines article.now{transform:none}.lines article{transform:translateY(50px) rotate(3deg)}.lines p{margin-top:10px;font-size:17px}.solid{left:50%;top:auto;bottom:-70px;margin:0 0 0 -150px;scale:.86}.cubie{left:50%;top:64%}.pin .note{left:5vw;right:auto;bottom:8px;text-shadow:0 0 6px #000}.bins{height:260px}.bins canvas{height:320px}

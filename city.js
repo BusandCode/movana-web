@@ -4,6 +4,9 @@ window.City = (() => {
   const calm = window.CALM, phone = innerWidth <= 860;
   let gl;
   try { gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return null; }
+  // The phone can take the 3D away, or draw it too slowly. Then the picture of the city stands in, and the delivery goes on.
+  let off = false; const stop = () => { off = true; stage.classList.remove('live'); if (window.City3D) window.City3D.failed(); };
+  canvas.addEventListener('webglcontextlost', stop);
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(9, 1, .5, 420);
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -13,7 +16,7 @@ window.City = (() => {
   scene.add(sun);
 
   // ---- building blocks
-  const mats = {}, mat = c => mats[c] ||= new THREE.MeshLambertMaterial({ color: c });
+  const mats = {}, mat = c => mats[c] = mats[c] || new THREE.MeshLambertMaterial({ color: c });
   const C = { white: '#ffffff', cream: '#ffffff', sand: '#b9ccff', pave: '#e8edf8', road: '#33406b', sun: '#ff3d81', blue: '#1450e3', deep: '#0b2c93', ink: '#141d3d', sky: '#bfe0ff', coral: '#8a63ff', leaf: '#1fa35b', leaf2: '#168048', trunk: '#a8713f', skin: '#7a4a2b', glass: '#6fa5ff' };
   const mesh = (g, c, p, x, y, z) => { const m = new THREE.Mesh(g, typeof c === 'string' ? mat(c) : c); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
   const box = (p, w, h, d, c, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), c, p, x, y + h / 2, z);           // y is the underside
@@ -60,7 +63,7 @@ window.City = (() => {
   let shopName = '';
   const sign = paint(1024, 160, (g, w, h) => { g.fillStyle = '#0b2c93'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = 104; do g.font = `900 ${s -= 4}px Nunito, sans-serif`; while (g.measureText(shopName).width > w - 60); g.fillText(shopName, w / 2, h / 2 + 6); });
   mesh(new THREE.PlaneGeometry(4, .625), new THREE.MeshBasicMaterial({ map: sign }), shop, 0, 2.62, 1.44); box(shop, 4, .62, .2, C.deep, 0, 2.31, 1.32);
-  document.fonts?.load('900 40px Nunito').then(() => { sign.redo(); draw(); });
+  if (document.fonts) document.fonts.load('900 40px Nunito').then(() => { sign.redo(); draw(); });
 
   // ---- vehicles, all facing +x
   const logo = paint(128, 128, (g, w) => { g.fillStyle = C.blue; g.fillRect(0, 0, w, w); g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 17; g.beginPath(); g.moveTo(40, 92); g.lineTo(54, 42); g.lineTo(76, 68); g.lineTo(98, 42); g.lineTo(108, 92); g.stroke(); g.lineWidth = 9; g.beginPath(); for (const [y, x] of [[58, 16], [73, 10], [88, 16]]) { g.moveTo(x, y); g.lineTo(x + 13, y); } g.stroke(); });
@@ -120,7 +123,7 @@ window.City = (() => {
   const HOME = V(1, 0, -1), shot = { dir: V(-.42, .72, 1), fov: 9, tall: 25, x: 0 }, goal = { dir: V(-.42, .72, 1), fov: 9, tall: 25, x: 0 }, mid = HOME.clone(); let W = 1, H = 1, cx = 0, cy = 0, wide = 25, near = 15, shake = 0, quick = .05;
   const SHOTS = { home: () => ({ dir: V(-.42, .72, 1), fov: 9, tall: wide, x: 0 }), near: () => ({ dir: V(-.5, .62, 1), fov: 20, tall: near, x: 1 }), chase: () => ({ dir: V(-1, .3, .34), fov: 58, tall: phone ? 7.5 : 9, x: 1 }), low: () => ({ dir: V(-.75, .09, .9), fov: 55, tall: 11, x: 1 }), side: () => ({ dir: V(.25, .06, 1), fov: 46, tall: phone ? 13 : 15, x: 1 }), front: () => ({ dir: V(1, .22, .75), fov: 52, tall: 10, x: 1 }) };
   const look = (k, q = .05) => { Object.assign(goal, SHOTS[k]()); goal.dir.normalize(); quick = q; };
-  const size = () => { W = stage.clientWidth; H = stage.clientHeight; const desk = innerWidth > 860; gl.setPixelRatio(Math.min(devicePixelRatio, desk ? 2 : 1.75)); gl.setSize(W, H, false);
+  const size = () => { W = stage.clientWidth; H = stage.clientHeight; const desk = innerWidth > 860; gl.setPixelRatio(Math.min(devicePixelRatio, desk ? 2 : 1.5)); gl.setSize(W, H, false);
     const free = desk ? W - Math.max(innerWidth * .05, innerWidth / 2 - 620) - 330 : W; cx = free / 2; cy = desk ? H * .665 : H * .56; wide = (desk ? Math.max(43 / free, 25 / (H * .62)) : 40 / W) * H; near = desk ? wide * .55 : 17 / W * H; look(goal.fov < 10 ? 'home' : 'near'); aim(1); draw(); };
   const aim = snap => { const k = snap || quick; shot.dir.lerp(goal.dir, k).normalize(); for (const p of ['fov', 'tall', 'x']) shot[p] += (goal[p] - shot[p]) * k; const p = rider.position; mid.lerp(V(HOME.x + (p.x - HOME.x) * goal.x, goal.x * (p.y + .6), HOME.z + (p.z - HOME.z) * goal.x), snap || Math.min(1, quick * 1.9));
     cam.fov = shot.fov; cam.aspect = W / H; cam.setViewOffset(W, H, W / 2 - cx, (H / 2 - cy) * (1 - shot.x * .55), W, H); cam.position.copy(shot.dir).multiplyScalar(shot.tall / 2 / Math.tan(shot.fov * Math.PI / 360)).add(mid); if (cam.position.y < .5) cam.position.y = .5;
@@ -130,13 +133,15 @@ window.City = (() => {
   const labels = {}, V0 = V(0, 0, 0);
   const label = (id, text, pos, talk) => { let l = labels[id]; if (!l) { l = labels[id] = document.createElement('div'); tags.append(l); } l.className = 'tag' + (talk ? ' talk' : '') + (text ? ' on' : ''); if (text) { l.textContent = text; l.pos = pos; } };
   const place = () => { for (const k in labels) { const l = labels[k]; if (!l.pos) continue; V0.copy(l.pos).project(cam); const w = l.offsetWidth / 2 + 8, x = Math.max(w, Math.min(W - w, (V0.x + 1) / 2 * W)); l.style.visibility = V0.z > 1 ? 'hidden' : ''; l.style.transform = `translate(${x}px,${Math.max(48, (1 - V0.y) / 2 * H)}px) translate(-50%,-120%)`; } };
-  const draw = () => { cam.updateMatrixWorld(); place(); gl.render(scene, cam); };
+  const draw = () => { if (off) return; cam.updateMatrixWorld(); place(); gl.render(scene, cam); };
 
   // ---- loop, with one-off animations
   const jobs = new Set(), run = (ms, step) => new Promise(done => { if (calm) { step(1); aim(1); draw(); return done(); } jobs.add({ ms, t: 0, step, done }); go(); });
   const bounce = t => t < .36 ? 7.6 * t * t : t < .73 ? 7.6 * (t -= .545) * t + .75 : t < .91 ? 7.6 * (t -= .82) * t + .94 : 7.6 * (t -= .955) * t + .985, back = t => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2, soft = t => t * t * (3 - 2 * t), part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
   let raf = 0, last = 0, seen = true, clock = 0, speed = 0, clear = 0, party = 0, ready = calm, wind = 0;
-  const frame = now => { raf = 0; const dt = Math.min(50, now - (last || now)), sec = dt / 1000; last = now; clock += sec;
+  let frames = 0, spent = 0;
+  const tooSlow = ms => { if (!phone || off || frames > 40) return; if (ms > 0 && ms < 2000) { frames++; spent += ms; } if (frames === 40 && spent / 40 > 140) stop(); };
+  const frame = now => { raf = 0; tooSlow(last ? now - last : 0); const dt = Math.min(50, now - (last || now)), sec = dt / 1000; last = now; clock += sec;
     jobs.forEach(j => { j.t += dt; const f = Math.min(1, j.t / j.ms); j.step(f); if (f === 1) { jobs.delete(j); j.done(); } });
     if (ready) traffic.forEach(v => { let x = v.position.x; const stop = (speed && rider.position.x > 8 && x > 16.6 && x < 18.6) || (clear && x > 8.4 && x < 9.4); if (!stop) { x -= sec * (clear && x < 8.4 && x > -6 ? 16 : 3.6); if (x < -18.6) x = 20.4; v.wheels.forEach(w => w.rotation.z -= sec * 13); } v.position.set(x, rise(x) + .04, -.78); v.rotation.z = -Math.atan((rise(x + .1) - rise(x - .1)) * 5); v.scale.setScalar(Math.max(.01, Math.min(1, (x + 18.6) / 1.2, (20.4 - x) / 1.2))); });
     boat.position.x = -24 + (clock * .7 + 21) % 52; boat.position.y = -1 + Math.sin(clock * 1.7) * .06; boat.rotation.z = Math.sin(clock * 1.3) * .04;
@@ -147,7 +152,7 @@ window.City = (() => {
     if (ring.visible) { const q = 1 + Math.sin(clock * 9) * .05; if (glow.opacity === 1) ring.scale.setScalar(q); }
     if (speed && !calm && Math.random() < sec * 26) burst(rider.localToWorld(V(-.9, .15, 0)), 1, .8, { colors: [C.white, '#cfe0ff'], up: .8, life: .5, fall: -1 });
     ride.position.y = speed === 1 ? Math.abs(Math.sin(clock * 17)) * .035 : 0; shake *= .9; fly(sec); aim(); if (seen) draw(); go(); };
-  const go = () => { if ((seen || jobs.size) && !document.hidden && !calm && !raf) raf = requestAnimationFrame(frame); };
+  const go = () => { if (((seen && !off) || jobs.size) && !document.hidden && !calm && !raf) raf = requestAnimationFrame(frame); };
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = 0; go(); }).observe(stage);
   document.addEventListener('visibilitychange', () => { last = 0; go(); });
   bridge(0); night(0); new ResizeObserver(size).observe(stage); size();
@@ -191,6 +196,7 @@ window.City = (() => {
     lay() { parcel.visible = true; parcel.scale.setScalar(1); parcel.position.set(15.9, .02, -4.6); parcel.rotation.set(0, .5, 0); draw(); },
     async reset() { party = 0; dusk(0); const from = rider.position.clone(); parcel.visible = false; await run(700, f => { rider.position.y = from.y + f * f * 16; rider.rotation.y += .5; rider.scale.setScalar(1.25 * (1 - f * .5)); }); const [p, yaw] = follow(first, 0); await run(800, f => { const e = bounce(f); pose(V(p.x, 15 * (1 - e), p.z), yaw + (1 - e) * 9); rider.scale.setScalar(1.25); }); shake = .1; burst(p, 24, 4, { up: 3 }); },
     photo() { // a close-up of the doorstep, taken from the live scene
+      if (off) return 'assets/icon.png';
       const ratio = 520 / 300; chips.visible = false; cam.clearViewOffset(); const m = V(15.9, 1.1, -5.5); cam.fov = 20; cam.position.copy(V(-.42, .72, 1).normalize().multiplyScalar(2.6 * Math.max(1, ratio / (W / H)) / Math.tan(Math.PI / 18))).add(m); cam.lookAt(m); cam.updateProjectionMatrix(); gl.render(scene, cam);
       const o = document.createElement('canvas'); o.width = 520; o.height = 300; const g = o.getContext('2d'), cw = Math.min(canvas.width, canvas.height * ratio), hh = cw / ratio; g.fillStyle = '#0a0f3d'; g.fillRect(0, 0, 520, 300); g.drawImage(canvas, (canvas.width - cw) / 2, (canvas.height - hh) / 2, cw, hh, 0, 0, 520, 300);
       chips.visible = true; aim(calm ? 1 : .001); draw(); return o.toDataURL('image/jpeg', .85); },
